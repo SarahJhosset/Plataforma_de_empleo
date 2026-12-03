@@ -1,0 +1,188 @@
+GUIA DE INSTALACION Y EJECUCION
+===============================
+
+Para los Labos de la u:
+Cambiar la política de ejecución temporalmente:
+Ejecuta el siguiente comando en tu PowerShell:
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+Cuando te pida confirmación, presiona S (Sí) o Y.
+Verificación: Vuelve a ejecutar 
+npm install -g typescript 
+y comprueba que comience la instalación sin mostrar el error de seguridad.
+2.Instalar TypeScript globalmente:
+Ahora ejecuta el comando original:
+	npm install -g typescript
+Verificación: Ejecuta tsc -v para confirmar que se muestra la versión de TypeScript instalada correctamente.
+
+===============================
+
+DESCARGAR XAMPP de la web
+El puerto por defecto de XAMPP apache es 80 (no necesito explicitarlo, si es otro puerto si)
+El puerto por defecto de XAMPP MySQL es 3306
+
+Si rechaza la solicitud :
+admin de Tareas
+detalles
+MySQLd finalizar tarea
+
+Si todo va bien en algun navegador buscando localhost debería salir una pantalla de bienvenida de XAMPP 
+q dice q está corriendo correctamente
+
+Para ver si MySQL da bien
+chick en: phpMyAdmin y debe salir las opciones
+===============================
+
+Instalar SQL Front
+ Postman
+
+Conectar SQL-Front a MySQL de XAMPP
+-----------------------------------
+
+1. Abre el panel de control de XAMPP y confirma que MySQL esté iniciado. Apache
+   no es necesario para conectarse desde SQL-Front; sí se necesita para ejecutar
+   la API PHP del proyecto.
+2. Abre SQL-Front y crea una conexión nueva de tipo MySQL. Usa estos valores
+   predeterminados de XAMPP:
+   - Servidor/host: localhost (o 127.0.0.1)
+   - Puerto: 3306
+   - Usuario: root
+   - Contraseña: déjala vacía si no configuraste una para MySQL.
+3. Prueba la conexión y conéctate. Si cambiaste el puerto o la contraseña en
+   XAMPP/MySQL, introduce esos valores en lugar de los predeterminados.
+4. Para crear la base de datos y la tabla del proyecto, abre el archivo
+   usuarios.sql desde SQL-Front y ejecuta el script. Este crea la base
+   apilogin y la tabla usuarios, que usa la API.
+5. Si la tabla usuarios ya existe y solo quieres agregar la columna, selecciona
+   la base apilogin en SQL-Front y ejecuta una sola vez:
+
+       ALTER TABLE usuarios
+       ADD COLUMN fecha_nacimiento DATE NULL;
+
+   No ejecutes este ALTER si importaste el usuarios.sql actualizado, porque la
+   columna ya estará creada.
+6. Expande apilogin en el panel de bases de datos y luego Tablas para ver
+   usuarios. Puedes abrirla o ejecutar `SELECT * FROM usuarios;` para revisar
+   sus registros.
+
+===============================
+El proyecto principal es una aplicacion React + TypeScript. Actualmente no
+incluye package.json, index.html ni configuracion de Vite, asi que hay que
+crear esos archivos antes de poder iniciarla.
+
+1. Requisitos
+------------
+
+- Windows 10/11.
+- Node.js LTS instalado desde https://nodejs.org/. npm se instala junto con
+  Node.js. Usa una version de Node compatible con la version de Vite que npm
+  instale.
+- Un editor de texto, por ejemplo Visual Studio Code (opcional, pero util).
+- Conexion a Internet durante la instalacion de las dependencias.
+
+No hace falta instalar React o Vite globalmente, ni instalar una base de datos.
+
+Despues de instalar Node.js, abre una terminal PowerShell y comprueba:
+
+    node --version
+    npm --version
+
+Ambos comandos deben mostrar un numero de version.
+
+2. Abrir la carpeta correcta
+----------------------------
+
+En PowerShell, cambia a la carpeta principal del proyecto (no a src):
+
+    cd C:\Users\Estudiante\Desktop\04Segur
+
+3. Inicializar e instalar dependencias
+--------------------------------------
+
+Ejecuta estos comandos desde la carpeta principal:
+
+    npm install axios
+    npm init -y
+    npm install react react-dom react-router-dom
+    npm install --save-dev vite typescript @vitejs/plugin-react @types/react @types/react-dom
+    npm pkg set scripts.dev="vite" scripts.build="vite build" scripts.preview="vite preview"
+    npm install axios
+
+Esto creara package.json y package-lock.json e instalara:
+
+- react y react-dom: interfaz de usuario.
+- react-router-dom: navegacion entre las paginas.
+- vite y @vitejs/plugin-react: servidor de desarrollo y compilacion.
+- typescript, @types/react y @types/react-dom: soporte y tipos de TypeScript.
+
+4. Crear los archivos de entrada que faltan
+-------------------------------------------
+
+En la carpeta principal del proyecto, crea index.html con este contenido:
+
+    <!doctype html>
+    <html lang="es">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Sistema Administrativo</title>
+      </head>
+      <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+      </body>
+    </html>
+
+En la misma carpeta, crea vite.config.ts con este contenido:
+
+    import { defineConfig } from 'vite'
+    import react from '@vitejs/plugin-react'
+
+    export default defineConfig({
+      plugins: [react()],
+    })
+
+Al terminar, index.html y vite.config.ts deben estar al mismo nivel que las
+carpetas src y badge.
+
+5. Iniciar la aplicacion
+------------------------
+
+Desde la carpeta principal, ejecuta:
+
+    npm run dev
+
+Abre en el navegador la direccion que muestre Vite; normalmente es:
+
+    http://localhost:5173/
+
+Para detener el servidor, vuelve a la terminal y presiona Ctrl+C.
+
+6. Compilar para produccion (opcional)
+--------------------------------------
+
+    npm run build
+
+Vite generara la version compilada en la carpeta dist. Para probar esa version:
+
+    npm run preview
+
+Abre la direccion que indique la terminal.
+
+7. Pagina badge independiente
+-----------------------------
+
+La pagina badge no forma parte de la aplicacion React y no necesita instalar
+dependencias. Abre badge\badge.html directamente en el navegador. Debe
+mantenerse junto a badge\estilo.css para que se aplique el estilo.
+
+Solucion de problemas
+---------------------
+
+- Si npm no se reconoce, cierra y vuelve a abrir PowerShell despues de instalar
+  Node.js; si persiste, revisa que Node.js este agregado al PATH.
+- Si Vite informa que la version de Node.js no es compatible, instala una
+  version LTS de Node.js compatible y vuelve a ejecutar npm install.
+- Si npm run dev indica que no existe el script, comprueba que ejecutaste el
+  comando npm pkg set de la seccion 3 desde la carpeta principal.
+
