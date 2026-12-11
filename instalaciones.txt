@@ -186,3 +186,14 @@ Solucion de problemas
 - Si npm run dev indica que no existe el script, comprueba que ejecutaste el
   comando npm pkg set de la seccion 3 desde la carpeta principal.
 
+Vercel está sirviendo el frontend, pero tu API PHP y MySQL siguen en XAMPP. Por eso las contraseñas no funcionan ahí: el navegador intenta llamar a http://localhost/api, que en Vercel apunta al equipo de quien visita la página, no a tu computadora. Además, las cuentas de XAMPP no se trasladan automáticamente.
+
+Dejé el proyecto preparado para configurar una API pública: authApi.ts ahora admite VITE_API_URL; conexion.php admite variables de entorno para la base, CORS y cookies. La compilación pasó.
+
+Para habilitar el login:
+
+Aloja apilogin y MySQL en un servidor público con HTTPS que admita PHP. Vercel no publica automáticamente esa carpeta como API.
+Migra allí la base y los usuarios de XAMPP. Si creas cuentas desde cero con usuarios.sql, incluye credenciales de demostración; cámbialas antes de usarlo públicamente.
+En Vercel → Settings → Environment Variables, agrega VITE_API_URL con la URL pública del API, por ejemplo https://tu-dominio.com/api, y vuelve a desplegar.
+En el servidor PHP configura DB_HOST, DB_NAME, DB_USER, DB_PASSWORD y API_ALLOWED_ORIGINS con el origen exacto de tu sitio Vercel. Como la autenticación usa cookies, el dominio y HTTPS también deben permitirlas.
+El archivo .env.example muestra la URL local para desarrollo. Sin una URL pública del API y una base de datos alojada, el inicio de sesión en Vercel todavía no puede funcionar.

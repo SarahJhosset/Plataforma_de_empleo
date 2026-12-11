@@ -13,6 +13,8 @@ import ColaboratorPage from '../pages/ColaboratorPage'
 import UnauthorizedPage from '../pages/UnauthorizedPage'
 // Pag 404
 import NotFoundPage from '../pages/NotFoundPage'
+import PregFrecuentesPage from '../pages/PregFrecuentes'
+import EstadisticasPage from '../pages/EstadisticasPage'
 // Layout principal
 import MainLayout from '../layouts/MainLayout'
 // Protección de rutas por sesión y rol
@@ -20,6 +22,10 @@ import ProtectedRoute from '../components/ProtectedRoute'
 
 const pageMetadata: Record<string, { title: string; description: string }> = {
   '/': {
+    title: 'Encuentra empleos | Talento',
+    description: 'Explora ofertas de empleo y encuentra una oportunidad que vaya contigo.',
+  },
+  '/login': {
     title: 'Iniciar sesión | Talento',
     description: 'Inicia sesión en Talento para continuar tu búsqueda de empleo.',
   },
@@ -34,6 +40,14 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
   '/colaborador': {
     title: 'Panel de colaborador | Talento',
     description: 'Consulta y administra tus oportunidades de empleo en Talento.',
+  },
+  '/preguntas-frecuentes': {
+    title: 'Preguntas frecuentes | Talento',
+    description: 'Resuelve tus dudas sobre la búsqueda de empleo y el uso de Talento.',
+  },
+  '/estadisticas': {
+    title: 'Estadísticas | Talento',
+    description: 'Consulta los indicadores y gráficos de empleo de Talento.',
   },
   '/unauthorized': {
     title: 'Acceso denegado | Talento',
@@ -77,13 +91,24 @@ const AppRoutes = () => {
       <Routes>
 
         <Route
-          path='/'
+          path='/login'
           element={<LoginPage />}
         />
 
         <Route
           element={<MainLayout />}
         >
+          <Route index element={<GuestPage />} />
+          <Route path='/preguntas-frecuentes' element={<PregFrecuentesPage />} />
+
+          <Route
+            path='/estadisticas'
+            element={
+              <ProtectedRoute allowedRole='Administrador'>
+                <EstadisticasPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Proteccion rol admin */}
           <Route

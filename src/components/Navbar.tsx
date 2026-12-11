@@ -12,25 +12,35 @@ const Navbar = () => {
     navigate('/')
   }
 
-  const navItems = user?.rol === 'Invitado'
-    ? [{ label: 'Categorías', href: '#categorias' }, { label: 'Empleos', href: '#ofertas' }, { label: 'Recomendados', href: '#recomendadas' }]
-    : user?.rol === 'Colaborador'
-      ? [{ label: 'Resumen', href: '#resumen' }, { label: 'Mis ofertas', href: '#ofertas' }]
-      : [{ label: 'Resumen', href: '#resumen' }, { label: 'Actividad', href: '#actividad' }]
+  const navItems = user?.rol === 'Colaborador'
+    ? [{ label: 'Resumen', href: '#resumen' }, { label: 'Mis ofertas', href: '#ofertas' }]
+    : user?.rol === 'Administrador'
+      ? [{ label: 'Resumen', href: '#resumen' }, { label: 'Actividad', href: '#actividad' }]
+      : [
+          { label: 'Categorías', href: user ? '#categorias' : '/#categorias' },
+          { label: 'Empleos', href: user ? '#ofertas' : '/#ofertas' },
+          { label: 'Recomendados', href: user ? '#recomendadas' : '/#recomendadas' },
+        ]
 
   return (
     <header className="site-header">
-      <Link aria-label="Talento, página principal" className="brand" to={user?.rol === 'Invitado' ? '/guest' : user?.rol === 'Colaborador' ? '/colaborador' : '/admin'}>
+      <Link aria-label="Talento, página principal" className="brand" to={!user || user.rol === 'Invitado' ? '/' : user.rol === 'Colaborador' ? '/colaborador' : '/admin'}>
         <img alt="" className="brand-logo" src={logoUrl} /><span>talento<span className="brand-dot">.</span></span>
       </Link>
       <nav aria-label="Navegación principal" className="main-nav">
         {navItems.map((item) => <a href={item.href} key={item.label}>{item.label}</a>)}
+        <Link to="/preguntas-frecuentes">Preguntas frecuentes</Link>
+        {user?.rol === 'Administrador' && <Link to="/estadisticas">Estadísticas</Link>}
       </nav>
-      <div className="header-account">
-        <span className="account-avatar">{user?.usuario?.charAt(0).toUpperCase() || 'T'}</span>
-        <span className="account-name">{user?.usuario || 'Mi cuenta'}</span>
-        <button className="logout-button" onClick={handleLogout} type="button">Salir <span>↗</span></button>
-      </div>
+      {user ? (
+        <div className="header-account">
+          <span className="account-avatar">{user.usuario.charAt(0).toUpperCase()}</span>
+          <span className="account-name">{user.usuario}</span>
+          <button className="logout-button" onClick={handleLogout} type="button">Salir <span>↗</span></button>
+        </div>
+      ) : (
+        <Link className="button button--primary" to="/login">Iniciar sesión</Link>
+      )}
     </header>
   )
 }

@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext'
 import type { User } from '../types/auth'
 
 // Props del componente
-interface Props { children: ReactNode; allowedRole: User['rol'] }
+interface Props { children: ReactNode; allowedRole?: User['rol'] }
 
 // Componente protección rutas
 const ProtectedRoute = ({ children, allowedRole }: Props) => {
@@ -22,11 +22,11 @@ const ProtectedRoute = ({ children, allowedRole }: Props) => {
 
   // Si no existe usuario redirige al login
   if (!user) {
-    return <Navigate to='/' />
+    return <Navigate to='/login' />
   }
 
   // Validación de roles
-  if (user.rol !== allowedRole) {
+  if (allowedRole && user.rol !== allowedRole) {
     // Acceso denegado
     return (<Navigate to='/unauthorized' />)
   }

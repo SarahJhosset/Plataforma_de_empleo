@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 interface LoginFieldErrors {
@@ -59,7 +59,7 @@ const LoginPage = () => {
           navigate('/colaborador')
           break
         case 'Invitado':
-          navigate('/guest')
+          navigate('/')
           break
       }
     } catch {
@@ -72,6 +72,7 @@ const LoginPage = () => {
   return (
     <main className="login-page">
       <section className="login-form-wrap">
+        <Link className="login-home-link" to="/">← Volver a empleos</Link>
         <h1>Iniciar sesión</h1>
         <p className="login-intro">Ingresa tu usuario y contraseña para continuar.</p>
         <form className="login-form" noValidate onSubmit={handleSubmit}>

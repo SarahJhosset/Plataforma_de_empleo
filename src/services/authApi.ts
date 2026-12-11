@@ -2,7 +2,7 @@ import axios from 'axios'
 import type { LoginResponse } from '../types/auth'
 
 const API = axios.create({
-  baseURL: 'http://localhost/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json'
