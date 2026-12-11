@@ -17,9 +17,21 @@ if (!is_array($data)) {
 
 $usuario = $data['usuario'] ?? null;
 $password = $data['password'] ?? null;
-if (!is_string($usuario) || !is_string($password) || trim($usuario) === '' || $password === '') {
+if (!is_string($usuario) || !is_string($password)) {
     http_response_code(400);
     echo json_encode(['message' => 'Usuario y contraseña son obligatorios']);
+    exit;
+}
+
+$usuario = trim($usuario);
+if (mb_strlen($usuario, 'UTF-8') < 3 || mb_strlen($usuario, 'UTF-8') > 50) {
+    http_response_code(422);
+    echo json_encode(['message' => 'El usuario debe tener entre 3 y 50 caracteres']);
+    exit;
+}
+if (mb_strlen($password, 'UTF-8') < 8 || strlen($password) > 72) {
+    http_response_code(422);
+    echo json_encode(['message' => 'La contraseña debe tener entre 8 y 72 caracteres']);
     exit;
 }
 
@@ -27,7 +39,7 @@ try {
     $statement = $pdo->prepare(
         'SELECT id, usuario, password, rol FROM usuarios WHERE usuario = :usuario LIMIT 1'
     );
-    $statement->execute(['usuario' => trim($usuario)]);
+    $statement->execute(['usuario' => $usuario]);
     $user = $statement->fetch();
 } catch (PDOException $error) {
     error_log($error->getMessage());
