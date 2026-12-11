@@ -6,7 +6,7 @@ import ReactDOM from 'react-dom/client'
 // Componente principal App
 import App from './App'
 import './index.css'
-// Contexto global JWT
+// Contexto global de autenticación
 import { AuthProvider } from './context/AuthContext'
 
 // Crear aplicación React

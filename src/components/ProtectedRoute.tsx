@@ -1,5 +1,5 @@
 //Protege rutas privadas del sistema.
-// Controla: Si existe usuario autenticado / Si el JWT ya fue validado / Si el usuario tiene el rol correcto
+// Controla la sesión y el rol requerido para cada ruta.
 // Redirección entre rutas
 import { Navigate } from 'react-router-dom'
 // Tipo React para componentes hijos
@@ -15,7 +15,7 @@ interface Props { children: ReactNode; allowedRole: User['rol'] }
 const ProtectedRoute = ({ children, allowedRole }: Props) => {
    // Usuario y estado loading
   const { user, loading } = useAuth()
-   // Esperando validación JWT
+   // Esperando validación de sesión
   if (loading) {
     return <h2>Cargando...</h2>
   }

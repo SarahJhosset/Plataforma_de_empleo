@@ -1,6 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
+const logoUrl = new URL('../imagenes/T_logo.jpg', import.meta.url).href
+
 const Navbar = () => {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -19,7 +21,7 @@ const Navbar = () => {
   return (
     <header className="site-header">
       <Link aria-label="Talento, página principal" className="brand" to={user?.rol === 'Invitado' ? '/guest' : user?.rol === 'Colaborador' ? '/colaborador' : '/admin'}>
-        <span className="brand-mark">t</span><span>talento<span className="brand-dot">.</span></span>
+        <img alt="" className="brand-logo" src={logoUrl} /><span>talento<span className="brand-dot">.</span></span>
       </Link>
       <nav aria-label="Navegación principal" className="main-nav">
         {navItems.map((item) => <a href={item.href} key={item.label}>{item.label}</a>)}

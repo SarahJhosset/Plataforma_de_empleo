@@ -14,7 +14,7 @@ import UnauthorizedPage from '../pages/UnauthorizedPage'
 import NotFoundPage from '../pages/NotFoundPage'
 // Layout principal
 import MainLayout from '../layouts/MainLayout'
-// Proteccion JWT + Roles
+// Protección de rutas por sesión y rol
 import ProtectedRoute from '../components/ProtectedRoute'
 
 const AppRoutes = () => {

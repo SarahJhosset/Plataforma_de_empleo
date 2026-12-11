@@ -1,167 +1,59 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import JobCard from '../components/JobCard'
+import { getEmpleos } from '../services/empleosService'
+import { CATEGORIAS } from '../types/empleo'
+import type { Empleo } from '../types/empleo'
 
-type Job = {
-  id: number
-  title: string
-  company: string
-  location: string
-  category: string
-  type: string
-  salary: string
-  posted: string
-  initials: string
-  color: string
-  featured?: boolean
-}
-
-const categories = [
-  { name: 'Tecnología', icon: '⌘', count: 248 },
-  { name: 'Marketing', icon: '✳', count: 126 },
-  { name: 'Diseño', icon: '◈', count: 84 },
-  { name: 'Finanzas', icon: '↗', count: 73 },
-  { name: 'Recursos humanos', icon: '♧', count: 52 },
-  { name: 'Ventas', icon: '◉', count: 98 },
-]
-
-const jobs: Job[] = [
-  {
-    id: 1,
-    title: 'Product Designer',
-    company: 'Nubank',
-    location: 'Remoto · Latinoamérica',
-    category: 'Diseño',
-    type: 'Tiempo completo',
-    salary: '$2.500 – $3.800 / mes',
-    posted: 'Hace 2 horas',
-    initials: 'N',
-    color: 'violet',
-    featured: true,
-  },
-  {
-    id: 2,
-    title: 'Frontend Developer',
-    company: 'Mercado Libre',
-    location: 'Buenos Aires, Argentina',
-    category: 'Tecnología',
-    type: 'Tiempo completo',
-    salary: '$3.000 – $4.500 / mes',
-    posted: 'Hace 5 horas',
-    initials: 'M',
-    color: 'yellow',
-    featured: true,
-  },
-  {
-    id: 3,
-    title: 'Especialista en Marketing Digital',
-    company: 'NotCo',
-    location: 'Remoto · Latinoamérica',
-    category: 'Marketing',
-    type: 'Híbrido',
-    salary: '$1.800 – $2.600 / mes',
-    posted: 'Ayer',
-    initials: 'n',
-    color: 'green',
-  },
-  {
-    id: 4,
-    title: 'Analista de datos',
-    company: 'Rappi',
-    location: 'Ciudad de México, México',
-    category: 'Tecnología',
-    type: 'Tiempo completo',
-    salary: '$2.200 – $3.200 / mes',
-    posted: 'Ayer',
-    initials: 'r',
-    color: 'orange',
-  },
-  {
-    id: 5,
-    title: 'Analista financiero',
-    company: 'Kavak',
-    location: 'Remoto · México',
-    category: 'Finanzas',
-    type: 'Tiempo completo',
-    salary: '$2.000 – $2.900 / mes',
-    posted: 'Hace 2 días',
-    initials: 'K',
-    color: 'blue',
-  },
-  {
-    id: 6,
-    title: 'Talent Acquisition Partner',
-    company: 'Globant',
-    location: 'Santiago, Chile',
-    category: 'Recursos humanos',
-    type: 'Híbrido',
-    salary: '$1.900 – $2.700 / mes',
-    posted: 'Hace 3 días',
-    initials: 'G',
-    color: 'pink',
-  },
-]
+const homeImageUrl = new URL('../imagenes/foto_pantalla_inicio.jfif', import.meta.url).href
+const logoUrl = new URL('../imagenes/T_logo.jpg', import.meta.url).href
+const ICONOS = ['⌘', '✳', '◈', '↗', '♧', '◉']
 
 const GuestPage = () => {
+  const [empleos, setEmpleos] = useState<Empleo[]>([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('')
   const [activeCategory, setActiveCategory] = useState('Todas')
   const [savedJobs, setSavedJobs] = useState<number[]>([])
 
+  useEffect(() => {
+    getEmpleos()
+      .then(setEmpleos)
+      .catch(() => setError('No se pudieron cargar las ofertas. Intenta de nuevo más tarde.'))
+      .finally(() => setCargando(false))
+  }, [])
+
+  const categories = CATEGORIAS.map((name, i) => ({
+    name,
+    icon: ICONOS[i],
+    count: empleos.filter((e) => e.categoria === name).length,
+  }))
+
   const filteredJobs = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase()
-    const normalizedLocation = location.trim().toLowerCase()
-
-    return jobs.filter((job) => {
-      const matchesQuery =
-        !normalizedQuery ||
-        `${job.title} ${job.company} ${job.category}`.toLowerCase().includes(normalizedQuery)
-      const matchesLocation =
-        !normalizedLocation || job.location.toLowerCase().includes(normalizedLocation)
-      const matchesCategory = activeCategory === 'Todas' || job.category === activeCategory
-
+    const q = query.trim().toLowerCase()
+    const l = location.trim().toLowerCase()
+    return empleos.filter((job) => {
+      const matchesQuery = !q || `${job.titulo} ${job.empresa} ${job.categoria}`.toLowerCase().includes(q)
+      const matchesLocation = !l || `${job.ubicacion} ${job.modalidad}`.toLowerCase().includes(l)
+      const matchesCategory = activeCategory === 'Todas' || job.categoria === activeCategory
       return matchesQuery && matchesLocation && matchesCategory
     })
-  }, [activeCategory, location, query])
+  }, [empleos, activeCategory, location, query])
 
-  const recommendedJobs = jobs.filter((job) => job.featured)
+  const recommendedJobs = empleos.slice(0, 2)
 
   const toggleSaved = (jobId: number) => {
     setSavedJobs((current) =>
-      current.includes(jobId)
-        ? current.filter((savedJobId) => savedJobId !== jobId)
-        : [...current, jobId],
+      current.includes(jobId) ? current.filter((id) => id !== jobId) : [...current, jobId],
     )
   }
 
-  const renderJob = (job: Job) => (
-    <article className="job-card" key={job.id}>
-      <div className={`company-mark company-mark--${job.color}`}>{job.initials}</div>
-      <div className="job-card__main">
-        <div className="job-card__heading">
-          <div>
-            <p className="job-company">{job.company}</p>
-            <h3>{job.title}</h3>
-          </div>
-          <button
-            aria-label={savedJobs.includes(job.id) ? 'Quitar de guardados' : 'Guardar oferta'}
-            aria-pressed={savedJobs.includes(job.id)}
-            className={`save-job${savedJobs.includes(job.id) ? ' save-job--active' : ''}`}
-            onClick={() => toggleSaved(job.id)}
-            type="button"
-          >
-            {savedJobs.includes(job.id) ? '♥' : '♡'}
-          </button>
-        </div>
-        <div className="job-meta">
-          <span>⌖ {job.location}</span>
-          <span>◷ {job.type}</span>
-        </div>
-        <div className="job-card__footer">
-          <span className="salary">{job.salary}</span>
-          <span className="job-posted">{job.posted}</span>
-        </div>
-      </div>
-    </article>
+  const renderJob = (job: Empleo) => (
+    <JobCard key={job.id} empleo={job} guardado={savedJobs.includes(job.id)} onToggle={toggleSaved} />
   )
+
+  const limpiarFiltros = () => { setQuery(''); setLocation(''); setActiveCategory('Todas') }
 
   return (
     <main>
@@ -200,13 +92,17 @@ const GuestPage = () => {
           </form>
           <div className="popular-searches">
             <span>Búsquedas populares:</span>
-            {['Remoto', 'Diseñador UX', 'Desarrollador'].map((term) => (
+            {[
+              { label: 'Remoto', q: '', l: 'remoto' },
+              { label: 'Diseñador UX', q: 'diseñ', l: '' },
+              { label: 'Desarrollador', q: 'desarrollador', l: '' },
+            ].map((term) => (
               <button
-                key={term}
-                onClick={() => setQuery(term === 'Diseñador UX' ? 'diseño' : term === 'Desarrollador' ? 'developer' : '')}
+                key={term.label}
+                onClick={() => { setQuery(term.q); setLocation(term.l) }}
                 type="button"
               >
-                {term}
+                {term.label}
               </button>
             ))}
           </div>
@@ -216,14 +112,7 @@ const GuestPage = () => {
           <div className="hero-orbit hero-orbit--two" />
           <div className="hero-note hero-note--top"><span className="hero-note__icon">✦</span><span><strong>Tu talento</strong><small>merece más</small></span></div>
           <div className="hero-illustration">
-            <div className="hero-illustration__sun" />
-            <div className="hero-illustration__person">
-              <div className="person-head" />
-              <div className="person-body" />
-              <div className="person-arm" />
-            </div>
-            <div className="hero-illustration__plant"><i /><i /><i /></div>
-            <div className="hero-illustration__steps" />
+            <img alt="" className="hero-illustration__image" src={homeImageUrl} />
           </div>
           <div className="hero-note hero-note--bottom"><span className="hero-note__check">✓</span><span><strong>+2.400</strong><small>nuevas oportunidades</small></span></div>
           <div className="hero-sparkle hero-sparkle--one">✳</div>
@@ -276,27 +165,18 @@ const GuestPage = () => {
           <div><span className="section-kicker">OPORTUNIDADES RECIENTES</span><h2>Empleos para ti</h2><p className="section-description">Vacantes nuevas de equipos que quieren conocerte.</p></div>
           <span className="results-count">{filteredJobs.length} ofertas disponibles</span>
         </div>
-        <div className="listing-toolbar">
-          <div className="filter-chips" aria-label="Filtrar por categoría">
-            {['Todas', ...categories.map((category) => category.name)].map((category) => (
-              <button
-                aria-pressed={activeCategory === category}
-                className={`filter-chip${activeCategory === category ? ' filter-chip--active' : ''}`}
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                type="button"
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </div>
-        {filteredJobs.length > 0 ? (
-          <div className="job-list">{filteredJobs.map(renderJob)}</div>
+        {cargando ? (
+          <p>Cargando ofertas...</p>
+        ) : error ? (
+          <div className="alert alert--error" role="alert"><span>{error}</span></div>
+        ) : filteredJobs.length > 0 ? (
+          <>
+            <div className="job-list">{filteredJobs.map(renderJob)}</div>
+            <button className="button button--outline load-more" onClick={limpiarFiltros} type="button">Ver todas las ofertas <span>→</span></button>
+          </>
         ) : (
-          <div className="empty-state"><span>⌕</span><h3>No encontramos ofertas con esos filtros</h3><p>Prueba otra palabra o categoría para descubrir nuevas oportunidades.</p><button className="button button--outline" onClick={() => { setQuery(''); setLocation(''); setActiveCategory('Todas') }} type="button">Limpiar filtros</button></div>
+          <div className="empty-state"><span>⌕</span><h3>No encontramos ofertas con esos filtros</h3><p>Prueba otra palabra o categoría para descubrir nuevas oportunidades.</p><button className="button button--outline" onClick={limpiarFiltros} type="button">Limpiar filtros</button></div>
         )}
-        {filteredJobs.length > 0 && <button className="button button--outline load-more" onClick={() => { setQuery(''); setLocation(''); setActiveCategory('Todas') }} type="button">Ver todas las ofertas <span>→</span></button>}
       </section>
 
       <section className="career-cta">
@@ -304,7 +184,7 @@ const GuestPage = () => {
         <a className="button button--light" href="#ofertas">Encuentra tu empleo <span>→</span></a>
         <span className="career-cta__spark" aria-hidden="true">✳</span>
       </section>
-      <footer className="site-footer"><a className="footer-brand" href="#top"><span className="brand-mark">t</span> talento<span className="brand-dot">.</span></a><span>Un mejor trabajo puede cambiarlo todo.</span><span>© 2025 talento. Hecho para crecer.</span></footer>
+      <footer className="site-footer"><a className="footer-brand" href="#top"><img alt="" className="brand-logo" src={logoUrl} /> talento<span className="brand-dot">.</span></a><span>Un mejor trabajo puede cambiarlo todo.</span><span>© 2025 talento. Hecho para crecer.</span></footer>
     </main>
   )
 }

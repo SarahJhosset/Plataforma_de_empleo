@@ -6,11 +6,8 @@ export interface User {
 }
 // Roles permitidos en el sistema
 
-// Respuesta del login JWT
+// Respuesta del inicio de sesión basado en cookie de sesión
 export interface LoginResponse {
   success: boolean
-  token: string
   user: User
 }
-// Estado del login y Token JWT firmado
-// Datos del usuario
